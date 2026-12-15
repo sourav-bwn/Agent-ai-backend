@@ -31,8 +31,10 @@ Then open http://localhost:10000 (the server binds `0.0.0.0:10000`, so other dev
 
 ## Tests
 
-Offline tests mock the OpenRouter and DuckDuckGo calls - no network or API key needed:
+Offline tests mock the OpenRouter and DuckDuckGo calls - no network or API key needed. They use the standard library's unittest, so nothing beyond `requirements.txt` is required:
 
 ```bash
-python3 -m pytest tests
+python3 -m unittest discover -s tests -v
 ```
+
+`.github/workflows/tests.yml` runs the same command on every push and pull request.
