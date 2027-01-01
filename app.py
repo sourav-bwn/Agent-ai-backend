@@ -29,22 +29,35 @@ class UserSession:
 
 # 🌐 SAFE SEARCH (NO DDGS)
 def web_search(query):
-    url = f"https://api.duckduckgo.com/?q={query}&format=json"
+    """Ask DuckDuckGo's instant-answer API for a short summary.
 
+    The query goes through params, not into the URL string: pasting it in meant
+    a query with a space, an ampersand or a hash either broke the request or
+    silently truncated it at the hash.
+    """
     try:
-        res = requests.get(url, timeout=10).json()
-        results = []
-
-        if res.get("AbstractText"):
-            results.append(res["AbstractText"])
-
-        for topic in res.get("RelatedTopics", [])[:3]:
-            if "Text" in topic:
-                results.append(topic["Text"])
-
-        return "\n".join(results) if results else "No results found."
-    except:
+        res = requests.get(
+            "https://api.duckduckgo.com/",
+            params={"q": query, "format": "json"},
+            timeout=10,
+        )
+        data = res.json()
+    except requests.RequestException:
         return "Search failed."
+    except ValueError:
+        # a non-JSON body (an HTML error page, say) is still a failed search
+        return "Search failed."
+
+    results = []
+
+    if data.get("AbstractText"):
+        results.append(data["AbstractText"])
+
+    for topic in data.get("RelatedTopics", [])[:3]:
+        if "Text" in topic:
+            results.append(topic["Text"])
+
+    return "\n".join(results) if results else "No results found."
 
 # ⏰ TIME
 def get_time():
